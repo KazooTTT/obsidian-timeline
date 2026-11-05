@@ -1,31 +1,96 @@
+/* KazooTTT Vault Timeline — A2 “极简流 · 内容满宽”
+   Layout adapts to the pane's own width via container queries,
+   so a narrow sidebar is styled correctly on any window size. */
+
 .vault-timeline {
-	--timeline-line: var(--background-modifier-border);
-	--timeline-dot: var(--interactive-accent);
+	container-type: inline-size;
+	--tl-line: var(--background-modifier-border);
+	--tl-hair: color-mix(in srgb, var(--background-modifier-border) 55%, transparent);
+	--tl-faint: var(--text-faint, color-mix(in srgb, var(--text-muted) 62%, transparent));
 	height: 100%;
 	overflow-y: auto;
-	padding: 22px clamp(16px, 4vw, 48px) 48px;
+	padding: 18px clamp(14px, 3vw, 40px) 56px;
+	color: var(--text-normal);
+	line-height: 1.5;
 }
 
+.vault-timeline * {
+	box-sizing: border-box;
+	min-width: 0;
+}
+
+/* ---------- header / toolbar ---------- */
 .vault-timeline__header {
 	position: sticky;
 	z-index: 5;
 	top: 0;
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
-	justify-content: space-between;
-	gap: 16px;
-	margin: -22px 0 22px;
-	padding: 22px 0 14px;
+	gap: 8px 12px;
+	margin: 0 0 12px;
+	padding: 12px 0;
 	background: var(--background-primary);
-	border-bottom: 1px solid var(--background-modifier-border);
+	border-bottom: 1px solid var(--tl-line);
 }
 
 .vault-timeline__summary {
-	flex-shrink: 0;
+	flex: 0 0 auto;
 	color: var(--text-muted);
 	font-size: var(--font-ui-smaller);
-	line-height: 32px;
 	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+.vault-timeline__controls {
+	display: flex;
+	flex: 1 1 auto;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+.vault-timeline__search {
+	flex: 1 1 190px;
+	min-width: 0;
+	max-width: 320px;
+	height: 30px;
+}
+
+.vault-timeline__range {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+.vault-timeline__range input[type="date"] {
+	width: 128px;
+	height: 30px;
+}
+
+.vault-timeline__clear-range {
+	height: 30px;
+	padding: 2px 8px;
+	font-size: var(--font-ui-smaller);
+}
+
+.vault-timeline__create {
+	height: 32px;
+	padding: 4px 12px;
+	border-radius: 8px;
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+	font-size: var(--font-ui-smaller);
+	font-weight: 600;
+	box-shadow: none;
+}
+
+.vault-timeline__create:hover {
+	background: var(--interactive-accent-hover);
+	color: var(--text-on-accent);
 }
 
 .vault-timeline__sorter {
@@ -36,37 +101,33 @@
 	font-size: var(--font-ui-small);
 }
 
-.vault-timeline__controls {
-	display: flex;
-	flex: 1;
-	align-items: center;
-	justify-content: flex-end;
-	flex-wrap: wrap;
-	gap: 8px 12px;
-	min-width: 0;
+.vault-timeline__sorter select {
+	min-width: 100px;
+	height: 30px;
 }
 
+/* ---------- composer ---------- */
 .vault-timeline__composer {
 	position: relative;
-	max-width: 860px;
-	margin: 0 auto 20px;
-	padding: 14px;
-	border: 1px solid var(--background-modifier-border);
-	border-radius: 12px;
+	max-width: 820px;
+	margin: 0 auto 10px;
+	padding: 8px 10px;
+	border: 1px solid var(--tl-line);
+	border-radius: 10px;
 	background: var(--background-secondary);
 }
 
 .vault-timeline__composer-hint {
-	margin-bottom: 8px;
+	margin-bottom: 6px;
 	color: var(--text-muted);
 	font-size: var(--font-ui-smaller);
 }
 
 .vault-timeline__composer-editor {
 	position: relative;
-	min-height: 140px;
+	min-height: 64px;
 	overflow: hidden;
-	border: 1px solid var(--background-modifier-border);
+	border: 1px solid var(--tl-line);
 	border-radius: var(--input-radius);
 	background: var(--background-primary);
 }
@@ -81,17 +142,17 @@
 
 .vault-timeline__composer-editor.is-native .markdown-source-view,
 .vault-timeline__composer-editor.is-native .cm-editor {
-	min-height: 140px;
+	min-height: 64px;
 }
 
 .vault-timeline__composer-editor.is-native .cm-scroller {
-	max-height: 360px;
+	max-height: 320px;
 	overflow-y: auto;
 }
 
 .vault-timeline__composer-editor.is-native .cm-content {
-	min-height: 140px;
-	padding: 12px 14px;
+	min-height: 64px;
+	padding: 10px 12px;
 }
 
 .vault-timeline__composer-editor.is-native .cm-gutters {
@@ -101,8 +162,8 @@
 .vault-timeline__composer-fallback {
 	display: block;
 	width: 100%;
-	min-height: 140px;
-	padding: 12px 14px;
+	min-height: 64px;
+	padding: 10px 12px;
 	resize: vertical;
 	border: 0;
 	background: transparent;
@@ -118,7 +179,7 @@
 	max-height: 240px;
 	overflow-y: auto;
 	padding: 6px;
-	border: 1px solid var(--background-modifier-border);
+	border: 1px solid var(--tl-line);
 	border-radius: 8px;
 	background: var(--background-primary);
 	box-shadow: var(--shadow-s);
@@ -150,120 +211,54 @@
 	display: flex;
 	justify-content: flex-end;
 	gap: 8px;
-	margin-top: 10px;
+	margin-top: 8px;
 }
 
-.vault-timeline__search {
-	width: min(260px, 34vw);
-}
-
-.vault-timeline__range {
-	display: flex;
-	align-items: center;
-	gap: 6px;
-	color: var(--text-muted);
-}
-
-.vault-timeline__range input[type="date"] {
-	width: 132px;
-}
-
-.vault-timeline__clear-range {
-	height: 30px;
-	padding: 2px 8px;
-	font-size: var(--font-ui-smaller);
-}
-
-.vault-timeline__create {
-	height: 32px;
-	padding: 4px 10px;
-	border-radius: 8px;
-	background: var(--interactive-accent);
-	color: var(--text-on-accent);
-	font-size: var(--font-ui-smaller);
-}
-
-.vault-timeline__create:hover {
-	filter: brightness(0.95);
-}
-
-.vault-timeline__sorter select {
-	min-width: 112px;
-}
-
+/* ---------- flat feed ---------- */
 .vault-timeline__list {
 	position: relative;
 	margin: 0 auto;
-	max-width: 860px;
-}
-
-.vault-timeline__list::before {
-	position: absolute;
-	top: 12px;
-	bottom: 0;
-	left: 7px;
-	width: 2px;
-	content: "";
-	background: var(--timeline-line);
+	max-width: 820px;
 }
 
 .vault-timeline__item {
-	position: relative;
-	display: grid;
-	grid-template-columns: 16px minmax(0, 1fr);
-	gap: 18px;
-	margin: 0 0 20px;
-}
-
-.vault-timeline__dot {
-	z-index: 1;
-	width: 12px;
-	height: 12px;
-	margin-top: 20px;
-	border: 3px solid var(--background-primary);
-	border-radius: 50%;
-	background: var(--timeline-dot);
-	box-shadow: 0 0 0 1px var(--timeline-dot);
+	margin: 0;
 }
 
 .vault-timeline__card {
-	min-width: 0;
-	padding: 16px 18px 12px;
-	border: 1px solid var(--background-modifier-border);
-	border-radius: 12px;
-	background: var(--background-secondary);
-	box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+	padding: 28px 2px;
+	border: 0;
+	border-bottom: 1px solid var(--tl-hair);
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
 }
 
-.vault-timeline__card-header {
-	display: flex;
-	align-items: flex-start;
-	justify-content: space-between;
-	gap: 16px;
+.vault-timeline__item:first-child .vault-timeline__card {
+	border-top: 1px solid var(--tl-hair);
 }
 
-.vault-timeline__title-wrap {
+.vault-timeline__head {
 	display: flex;
-	min-width: 0;
-	align-items: flex-start;
-	flex-direction: column;
-	gap: 6px;
+	align-items: baseline;
+	gap: 10px;
 }
 
 .vault-timeline__title {
-	display: block;
+	flex: 0 1 auto;
 	max-width: 100%;
 	overflow: hidden;
-	padding: 4px 8px;
+	padding: 0;
 	border: 0;
-	border-radius: 6px;
+	border-radius: 0;
 	background: transparent;
 	box-shadow: none;
 	color: var(--text-normal);
 	font: inherit;
-	font-size: 1.05em;
-	font-weight: 650;
-	line-height: 1.35;
+	font-size: 1.14em;
+	font-weight: 700;
+	line-height: 1.4;
+	letter-spacing: -0.01em;
 	text-align: left;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -271,34 +266,31 @@
 
 .vault-timeline__title:hover {
 	color: var(--interactive-accent);
-	background: var(--background-modifier-hover);
+	background: transparent;
 	box-shadow: none;
 }
 
 .vault-timeline__time {
-	display: block;
-	color: var(--text-muted);
+	margin-left: auto;
+	flex: 0 0 auto;
+	color: var(--tl-faint);
 	font-size: var(--font-ui-smaller);
-}
-
-.vault-timeline__actions {
-	display: flex;
-	flex-shrink: 0;
-	gap: 6px;
-}
-
-.vault-timeline__action {
-	height: 28px;
-	padding: 3px 9px;
-	font-size: var(--font-ui-smaller);
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.01em;
 }
 
 .vault-timeline__preview {
-	margin-top: 14px;
+	position: relative;
+	margin-top: 9px;
 	color: var(--text-normal);
-	line-height: 1.65;
+	line-height: 1.62;
 	overflow-wrap: anywhere;
 	user-select: text;
+	max-height: calc(1.62em * 4);
+	overflow: hidden;
+	-webkit-mask-image: linear-gradient(to bottom, #000 66%, transparent);
+	mask-image: linear-gradient(to bottom, #000 66%, transparent);
 }
 
 .vault-timeline__preview > :first-child {
@@ -318,11 +310,84 @@
 	display: flex;
 	max-height: 520px;
 	overflow: auto;
-	border: 1px solid var(--background-modifier-border);
+	-webkit-mask-image: none;
+	mask-image: none;
+	border: 1px solid var(--tl-line);
 	border-radius: 8px;
 	background: var(--background-primary);
 }
 
+.vault-timeline__foot {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-top: 14px;
+}
+
+.vault-timeline__actions {
+	display: flex;
+	flex: 0 0 auto;
+	gap: 6px;
+}
+
+.vault-timeline__action {
+	height: 26px;
+	padding: 2px 9px;
+	border: 1px solid var(--tl-line);
+	border-radius: 6px;
+	background: var(--background-primary);
+	box-shadow: none;
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+.vault-timeline__action:hover {
+	color: var(--interactive-accent);
+	border-color: var(--interactive-accent);
+	background: var(--background-modifier-hover);
+	box-shadow: none;
+}
+
+.vault-timeline__meta {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-left: auto;
+	min-width: 0;
+}
+
+.vault-timeline__path {
+	display: block;
+	max-width: 100%;
+	overflow: hidden;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+	color: var(--tl-faint);
+	font-family: var(--font-monospace, ui-monospace, monospace);
+	font-size: var(--font-ui-smaller);
+	line-height: 1.35;
+	text-align: right;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.vault-timeline__path:hover {
+	color: var(--interactive-accent);
+	background: transparent;
+	box-shadow: none;
+}
+
+.vault-timeline__truncated {
+	flex: 0 0 auto;
+	color: var(--tl-faint);
+	font-size: var(--font-ui-smaller);
+	white-space: nowrap;
+}
+
+/* ---------- excalidraw ---------- */
 .vault-timeline__excalidraw-svg {
 	display: block;
 	width: 100%;
@@ -351,8 +416,7 @@
 	color: var(--interactive-accent);
 }
 
-.vault-timeline__excalidraw-fallback.is-loading
-	.vault-timeline__excalidraw-icon {
+.vault-timeline__excalidraw-fallback.is-loading .vault-timeline__excalidraw-icon {
 	animation: vault-timeline-pulse 1.4s ease-in-out infinite;
 }
 
@@ -364,6 +428,28 @@
 .vault-timeline__excalidraw-description {
 	margin-top: 3px;
 	font-size: var(--font-ui-smaller);
+}
+
+/* ---------- footer / empty ---------- */
+.vault-timeline__footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-top: 14px;
+	padding-top: 10px;
+	border-top: 1px solid var(--tl-line);
+}
+
+.vault-timeline__load-more {
+	display: block;
+	margin: 22px auto 0;
+}
+
+.vault-timeline__empty {
+	padding: 48px 16px;
+	color: var(--text-muted);
+	text-align: center;
 }
 
 @keyframes vault-timeline-pulse {
@@ -379,97 +465,193 @@
 	}
 }
 
-.vault-timeline__footer {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 12px;
-	margin-top: 14px;
-	padding-top: 10px;
-	border-top: 1px solid var(--background-modifier-border);
-}
-
-.vault-timeline__path {
-	display: block;
-	max-width: 100%;
-	width: fit-content;
-	overflow: hidden;
-	padding: 4px 10px;
-	border: 0;
-	border-radius: 999px;
-	background: var(--background-modifier-hover);
-	box-shadow: none;
-	color: var(--text-muted);
-	font: inherit;
-	font-size: var(--font-ui-smaller);
-	line-height: 1.35;
-	text-align: left;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-.vault-timeline__path:hover {
-	background: var(--background-modifier-active-hover);
-	color: var(--interactive-accent);
-	box-shadow: none;
-}
-
-.vault-timeline__truncated {
-	flex-shrink: 0;
-	color: var(--text-faint);
-	font-size: var(--font-ui-smaller);
-}
-
-.vault-timeline__load-more {
-	display: block;
-	margin: 24px auto 0;
-}
-
-.vault-timeline__empty {
-	padding: 48px 16px;
-	color: var(--text-muted);
-	text-align: center;
-}
-
-@media (max-width: 600px) {
+/* ---------- pane-width responsive (container queries) ---------- */
+@container (max-width: 560px) {
 	.vault-timeline__header {
-		align-items: flex-start;
-		flex-direction: column;
-		gap: 8px;
+		align-items: stretch;
 	}
 
 	.vault-timeline__summary {
-		line-height: 1.4;
+		flex: 1 1 100%;
 		white-space: normal;
 	}
 
-	.vault-timeline__controls,
+	.vault-timeline__controls {
+		flex: 1 1 100%;
+	}
+
 	.vault-timeline__search {
-		width: 100%;
+		flex: 1 1 100%;
+		max-width: none;
 	}
 
 	.vault-timeline__range {
+		flex: 1 1 100%;
 		flex-wrap: wrap;
 	}
 
-	.vault-timeline__item {
-		gap: 10px;
+	.vault-timeline__range input[type="date"] {
+		flex: 1;
+		width: auto;
 	}
 
-	.vault-timeline__card-header {
-		flex-direction: column;
+	.vault-timeline__sorter {
+		flex: 1 1 auto;
+	}
+
+	.vault-timeline__composer {
+		border-radius: 9px;
+	}
+
+	.vault-timeline__head {
+		flex-wrap: wrap;
+		row-gap: 2px;
+	}
+
+	.vault-timeline__title {
+		flex: 1 1 100%;
+		white-space: normal;
+		overflow: visible;
+	}
+
+	.vault-timeline__time {
+		order: 2;
+		margin-left: 0;
+	}
+
+	.vault-timeline__foot {
+		flex-wrap: wrap;
+		gap: 8px;
 	}
 
 	.vault-timeline__actions {
-		width: 100%;
+		order: 1;
 	}
 
-	.vault-timeline__action {
-		flex: 1;
+	.vault-timeline__meta {
+		order: 2;
+		flex: 1 1 100%;
+		margin-left: 0;
+		justify-content: flex-start;
 	}
 
-	.vault-timeline__footer {
-		align-items: flex-start;
-		flex-direction: column;
+	.vault-timeline__path {
+		text-align: left;
 	}
+
+	.vault-timeline__truncated {
+		display: none;
+	}
+}
+
+@container (max-width: 380px) {
+	.vault-timeline {
+		padding-left: 10px;
+		padding-right: 10px;
+	}
+
+	.vault-timeline__sorter span {
+		display: none;
+	}
+
+	.vault-timeline__card {
+		padding: 20px 0;
+	}
+}
+
+/* ---------- neutralize Obsidian default button chrome on inline text buttons ---------- */
+.vault-timeline .vault-timeline__title,
+.vault-timeline .vault-timeline__path {
+	background: transparent !important;
+	background-color: transparent !important;
+	border: 0 !important;
+	box-shadow: none !important;
+	padding: 0 !important;
+	border-radius: 0 !important;
+	min-height: 0 !important;
+	height: auto !important;
+	line-height: inherit !important;
+}
+.vault-timeline .vault-timeline__title {
+	color: var(--text-normal);
+	font-size: 1.14em;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+	text-align: left;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	max-width: 100%;
+}
+.vault-timeline .vault-timeline__title:hover {
+	color: var(--interactive-accent);
+}
+.vault-timeline .vault-timeline__path {
+	color: var(--tl-faint);
+	font-family: var(--font-monospace, ui-monospace, monospace);
+	font-size: var(--font-ui-smaller);
+	text-align: right;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	max-width: 100%;
+}
+.vault-timeline .vault-timeline__path:hover {
+	color: var(--interactive-accent);
+}
+.vault-timeline .vault-timeline__action {
+	background: var(--background-primary);
+	border: 1px solid var(--tl-line);
+	box-shadow: none;
+	color: var(--text-muted);
+	height: 26px;
+	padding: 2px 9px;
+	border-radius: 6px;
+	font-size: var(--font-ui-smaller);
+}
+.vault-timeline .vault-timeline__action:hover {
+	color: var(--interactive-accent);
+	border-color: var(--interactive-accent);
+	background: var(--background-modifier-hover);
+}
+
+/* teaser: render note content as compact body text, not a document */
+.vault-timeline .vault-timeline__preview :is(h1, h2, h3, h4, h5, h6) {
+	font-size: 1em !important;
+	font-weight: 600;
+	line-height: 1.5;
+	margin: 0.2em 0 !important;
+	color: var(--text-normal) !important;
+	letter-spacing: normal;
+	border: 0 !important;
+}
+.vault-timeline .vault-timeline__preview p,
+.vault-timeline .vault-timeline__preview ul,
+.vault-timeline .vault-timeline__preview ol,
+.vault-timeline .vault-timeline__preview blockquote {
+	margin: 0.2em 0 !important;
+}
+.vault-timeline .vault-timeline__preview ul,
+.vault-timeline .vault-timeline__preview ol {
+	padding-left: 1.1em;
+}
+.vault-timeline .vault-timeline__preview a {
+	color: var(--text-accent);
+}
+
+.vault-timeline .vault-timeline__create {
+	background: var(--interactive-accent) !important;
+	background-color: var(--interactive-accent) !important;
+	border: 0 !important;
+	color: var(--text-on-accent) !important;
+	height: 32px;
+	padding: 4px 12px;
+	border-radius: 8px;
+	font-size: var(--font-ui-smaller);
+	font-weight: 600;
+	box-shadow: none;
+}
+.vault-timeline .vault-timeline__create:hover {
+	background: var(--interactive-accent-hover) !important;
+	color: var(--text-on-accent) !important;
 }

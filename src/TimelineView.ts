@@ -558,12 +558,10 @@ export class TimelineView extends ItemView {
 		}
 
 		const card = parent.createEl('article', { cls: 'vault-timeline__item' });
-		card.createDiv({ cls: 'vault-timeline__dot' });
-
 		const content = card.createDiv({ cls: 'vault-timeline__card' });
-		const top = content.createDiv({ cls: 'vault-timeline__card-header' });
-		const titleWrap = top.createDiv({ cls: 'vault-timeline__title-wrap' });
-		const title = titleWrap.createEl('button', {
+
+		const head = content.createDiv({ cls: 'vault-timeline__head' });
+		const title = head.createEl('button', {
 			cls: 'vault-timeline__title',
 			text: file.basename,
 			attr: { title: `打开 ${file.path}` },
@@ -572,20 +570,8 @@ export class TimelineView extends ItemView {
 			void this.openFile(file);
 		});
 
-		const path = titleWrap.createEl('button', {
-			cls: 'vault-timeline__path',
-			text: getParentFolder(file.path),
-			attr: {
-				title: `${file.path}\n点击打开原文`,
-				'aria-label': `打开 ${file.path}`,
-			},
-		});
-		path.addEventListener('click', () => {
-			void this.openFile(file);
-		});
-
 		const activeTimestamp = timestampFor(file.stat, this.plugin.settings.sortBy);
-		const time = titleWrap.createEl('time', {
+		const time = head.createEl('time', {
 			cls: 'vault-timeline__time',
 			text: formatDateTime(activeTimestamp),
 		});
@@ -593,18 +579,6 @@ export class TimelineView extends ItemView {
 		time.title = `创建：${formatDateTime(file.stat.ctime)}\n更新：${formatDateTime(
 			file.stat.mtime,
 		)}`;
-
-		const actions = top.createDiv({ cls: 'vault-timeline__actions' });
-		const openButton = actions.createEl('button', {
-			cls: 'vault-timeline__action',
-			text: '打开原文',
-			attr: { 'aria-label': `打开原文 ${file.basename}` },
-		});
-		const copyButton = actions.createEl('button', {
-			cls: 'vault-timeline__action',
-			text: '复制',
-			attr: { 'aria-label': `复制 ${file.basename} 的正文` },
-		});
 
 		const excerpt = createExcerpt(rawContent, PREVIEW_CHARACTER_LIMIT);
 		const preview = content.createDiv({ cls: 'vault-timeline__preview' });
@@ -627,6 +601,32 @@ export class TimelineView extends ItemView {
 			);
 		}
 
+		const foot = content.createDiv({ cls: 'vault-timeline__foot' });
+		const actions = foot.createDiv({ cls: 'vault-timeline__actions' });
+		const openButton = actions.createEl('button', {
+			cls: 'vault-timeline__action',
+			text: '打开原文',
+			attr: { 'aria-label': `打开原文 ${file.basename}` },
+		});
+		const copyButton = actions.createEl('button', {
+			cls: 'vault-timeline__action',
+			text: '复制',
+			attr: { 'aria-label': `复制 ${file.basename} 的正文` },
+		});
+
+		const meta = foot.createDiv({ cls: 'vault-timeline__meta' });
+		const path = meta.createEl('button', {
+			cls: 'vault-timeline__path',
+			text: getParentFolder(file.path),
+			attr: {
+				title: `${file.path}\n点击打开原文`,
+				'aria-label': `打开 ${file.path}`,
+			},
+		});
+		path.addEventListener('click', () => {
+			void this.openFile(file);
+		});
+
 		copyButton.addEventListener('click', async () => {
 			try {
 				await navigator.clipboard.writeText(rawContent);
@@ -638,14 +638,6 @@ export class TimelineView extends ItemView {
 		openButton.addEventListener('click', () => {
 			void this.openFile(file);
 		});
-
-		if (excerpt.truncated && previewKind === 'markdown') {
-			const footer = content.createDiv({ cls: 'vault-timeline__footer' });
-			footer.createSpan({
-				cls: 'vault-timeline__truncated',
-				text: `正文较长，已展示前 ${PREVIEW_CHARACTER_LIMIT} 字`,
-			});
-		}
 	}
 
 	private renderExcalidrawPreview(

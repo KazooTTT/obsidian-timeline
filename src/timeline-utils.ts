@@ -35,7 +35,9 @@ export function createExcerpt(
 	content: string,
 	limit: number,
 ): TimelineExcerpt {
-	const body = stripFrontmatter(content);
+	const body = stripFrontmatter(content)
+		.replace(/^\s*#\s+.*(?:\r?\n|$)/, '')
+		.trimStart();
 	if (body.length <= limit) {
 		return { content: body, truncated: false };
 	}
