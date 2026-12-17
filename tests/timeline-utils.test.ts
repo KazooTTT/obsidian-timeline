@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { countTasks, createExcerpt } from '../src/timeline-utils.ts';
+import {
+	countTasks,
+	createExcerpt,
+	detectNoteContentFlags,
+	extractBody,
+	extractOpenTasks,
+} from '../src/timeline-utils.ts';
 
 test('keeps a task block that starts below the old 4-line clamp', () => {
 	const note = [
@@ -70,4 +76,43 @@ test('reports no tasks for a note without checkboxes', () => {
 		total: 0,
 		done: 0,
 	});
+});
+
+test('extracts open tasks while ignoring completed items and code fences', () => {
+	const note = [
+		'# Meeting',
+		'',
+		'```md',
+		'- [ ] inside fence should be ignored',
+		'```',
+		'',
+		'- [x] done item',
+		'- [ ] first open',
+		'- [ ] second open',
+		'- [ ] third open',
+	].join('\n');
+
+	assert.deepEqual(extractOpenTasks(note, 2), {
+		items: ['first open', 'second open'],
+		totalOpen: 3,
+	});
+});
+
+test('detects table and task flags and strips leading H1 in extractBody', () => {
+	const note = [
+		'---',
+		'title: Demo',
+		'---',
+		'# Heading',
+		'',
+		'| A | B |',
+		'| --- | --- |',
+		'| 1 | 2 |',
+	].join('\n');
+
+	assert.deepEqual(detectNoteContentFlags(note), {
+		hasTable: true,
+		hasTasks: false,
+	});
+	assert.equal(extractBody(note), '| A | B |\n| --- | --- |\n| 1 | 2 |');
 });

@@ -26,6 +26,9 @@ import {
 import {
 	countTasks,
 	createExcerpt,
+	detectNoteContentFlags,
+	extractBody,
+	extractOpenTasks,
 	timestampFor,
 	type TimelineSort,
 } from './timeline-utils';
@@ -559,6 +562,25 @@ export class TimelineView extends ItemView {
 		}
 
 		const card = parent.createEl('article', { cls: 'vault-timeline__item' });
+		const activeTimestamp = timestampFor(file.stat, this.plugin.settings.sortBy);
+		const timeParts = formatDateParts(activeTimestamp);
+		const openTasks = extractOpenTasks(rawContent, 4);
+
+		const gutter = card.createDiv({ cls: 'vault-timeline__gutter' });
+		gutter.createSpan({
+			cls: `vault-timeline__node${openTasks.totalOpen > 0 ? ' has-open-tasks' : ''}`,
+			attr: { 'aria-hidden': 'true' },
+		});
+		const time = gutter.createEl('time', {
+			cls: 'vault-timeline__time',
+		});
+		time.dateTime = new Date(activeTimestamp).toISOString();
+		time.title = `创建：${formatDateTime(file.stat.ctime)}\n更新：${formatDateTime(
+			file.stat.mtime,
+		)}`;
+		time.createSpan({ cls: 'vault-timeline__date', text: timeParts.date });
+		time.createSpan({ cls: 'vault-timeline__clock', text: timeParts.clock });
+
 		const content = card.createDiv({ cls: 'vault-timeline__card' });
 
 		const head = content.createDiv({ cls: 'vault-timeline__head' });
@@ -571,34 +593,67 @@ export class TimelineView extends ItemView {
 			void this.openFile(file);
 		});
 
-		const activeTimestamp = timestampFor(file.stat, this.plugin.settings.sortBy);
-		const time = head.createEl('time', {
-			cls: 'vault-timeline__time',
-			text: formatDateTime(activeTimestamp),
-		});
-		time.dateTime = new Date(activeTimestamp).toISOString();
-		time.title = `创建：${formatDateTime(file.stat.ctime)}\n更新：${formatDateTime(
-			file.stat.mtime,
-		)}`;
+		if (openTasks.totalOpen > 0) {
+			const todoStrip = content.createDiv({
+				cls: 'vault-timeline__todo-strip',
+				attr: { 'aria-label': `${file.basename} 的未完成待办` },
+			});
+			const todoHeader = todoStrip.createDiv({
+				cls: 'vault-timeline__todo-header',
+			});
+			todoHeader.createSpan({
+				cls: 'vault-timeline__todo-label',
+				text: `未完成待办 · ${openTasks.totalOpen}`,
+			});
+			const todoList = todoStrip.createEl('ul', {
+				cls: 'vault-timeline__todo-list',
+			});
+			for (const taskText of openTasks.items) {
+				const li = todoList.createEl('li', {
+					cls: 'vault-timeline__todo-item',
+				});
+				li.createSpan({
+					cls: 'vault-timeline__todo-box',
+					attr: { 'aria-hidden': 'true' },
+				});
+				li.createSpan({
+					cls: 'vault-timeline__todo-text',
+					text: taskText,
+				});
+			}
+			const remainingOpen = openTasks.totalOpen - openTasks.items.length;
+			if (remainingOpen > 0) {
+				todoStrip.createDiv({
+					cls: 'vault-timeline__todo-more',
+					text: `+ 还有 ${remainingOpen} 项未完成`,
+				});
+			}
+		}
 
 		const excerpt = createExcerpt(rawContent, PREVIEW_CHARACTER_LIMIT);
-		const preview = content.createDiv({ cls: 'vault-timeline__preview' });
+		const contentFlags = detectNoteContentFlags(rawContent);
+		const preview = content.createDiv({
+			cls: `vault-timeline__preview${
+				contentFlags.hasTable ? ' is-table' : ''
+			}${contentFlags.hasTasks ? ' is-tasks' : ''}`,
+		});
 		preview.addEventListener('dblclick', () => {
 			void this.openFile(file);
 		});
 		const previewKind = getTimelinePreviewKind(file.path, rawContent);
+		let previewComponent: Component | null = null;
 		if (previewKind === 'excalidraw') {
 			this.renderExcalidrawPreview(file, preview, generation);
 		} else {
-			const component = new Component();
-			this.addChild(component);
-			this.renderComponents.push(component);
+			previewComponent = new Component();
+			this.addChild(previewComponent);
+			this.renderComponents.push(previewComponent);
 			await MarkdownRenderer.render(
 				this.app,
 				excerpt.content || '*空笔记*',
 				preview,
 				file.path,
-				component,
+				previewComponent,
 			);
 		}
 
@@ -614,6 +669,49 @@ export class TimelineView extends ItemView {
 			text: '复制',
 			attr: { 'aria-label': `复制 ${file.basename} 的正文` },
 		});
+
+		if (previewKind !== 'excalidraw') {
+			let expanded = false;
+			let fullRendered = !excerpt.truncated;
+			const expandButton = actions.createEl('button', {
+				cls: 'vault-timeline__action vault-timeline__expand',
+				text: '展开全文',
+				attr: {
+					'aria-expanded': 'false',
+					'aria-label': `展开 ${file.basename} 的全文`,
+				},
+			});
+			const updateExpandVisibility = (): void => {
+				const overflows = preview.scrollHeight > preview.clientHeight + 2;
+				expandButton.toggle(expanded || excerpt.truncated || overflows);
+			};
+			window.requestAnimationFrame(updateExpandVisibility);
+			expandButton.addEventListener('click', async () => {
+				expanded = !expanded;
+				preview.toggleClass('is-expanded', expanded);
+				expandButton.setText(expanded ? '收起' : '展开全文');
+				expandButton.setAttr('aria-expanded', String(expanded));
+				if (expanded && !fullRendered) {
+					fullRendered = true;
+					preview.empty();
+					if (previewComponent) {
+						this.removeChild(previewComponent);
+					}
+					previewComponent = new Component();
+					this.addChild(previewComponent);
+					this.renderComponents.push(previewComponent);
+					const fullBody = extractBody(rawContent);
+					await MarkdownRenderer.render(
+						this.app,
+						fullBody || '*空笔记*',
+						preview,
+						file.path,
+						previewComponent,
+					);
+				}
+				updateExpandVisibility();
+			});
+		}
 
 		const taskCounts = countTasks(rawContent);
 		const meta = foot.createDiv({ cls: 'vault-timeline__meta' });
@@ -786,6 +884,26 @@ function formatDateTime(timestamp: number): string {
 		hour: '2-digit',
 		minute: '2-digit',
 	}).format(new Date(timestamp));
+}
+
+function formatDateParts(timestamp: number): { date: string; clock: string } {
+	const parts = new Intl.DateTimeFormat('sv-SE', {
+		year: 'numeric',
+		month: '2-digit',
+		day: '2-digit',
+		hour: '2-digit',
+		minute: '2-digit',
+		hour12: false,
+	})
+		.formatToParts(new Date(timestamp))
+		.reduce<Record<string, string>>((result, part) => {
+			if (part.type !== 'literal') result[part.type] = part.value;
+			return result;
+		}, {});
+	return {
+		date: `${parts.year}-${parts.month}-${parts.day}`,
+		clock: `${parts.hour}:${parts.minute}`,
+	};
 }
 
 function getParentFolder(path: string): string {

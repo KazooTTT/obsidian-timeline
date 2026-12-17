@@ -36,7 +36,18 @@ export interface TimelineTaskCounts {
 	done: number;
 }
 
+export interface TimelineOpenTasks {
+	items: string[];
+	totalOpen: number;
+}
+
+export interface NoteContentFlags {
+	hasTable: boolean;
+	hasTasks: boolean;
+}
+
 const TASK_LINE = /^[ \t]*[-*+][ \t]+\[([ xX])\][ \t]+/gm;
+const OPEN_TASK_LINE = /^[ \t]*[-*+][ \t]+\[ \][ \t]+(.+)$/;
 
 /**
  * Count `- [ ]` / `- [x]` lines so the card can show an at-a-glance badge even
@@ -51,6 +62,51 @@ export function countTasks(content: string): TimelineTaskCounts {
 		}
 	}
 	return counts;
+}
+
+/**
+ * Extract unchecked `- [ ]` tasks (ignoring fenced code blocks) so the card
+ * can pin actionable todos directly below the title regardless of where they
+ * sit in the note.
+ */
+export function extractOpenTasks(
+	content: string,
+	maxItems = 4,
+): TimelineOpenTasks {
+	const items: string[] = [];
+	let totalOpen = 0;
+	let inFence = false;
+
+	for (const line of stripFrontmatter(content).split(/\r?\n/)) {
+		if (/^[ \t]*```/.test(line)) {
+			inFence = !inFence;
+			continue;
+		}
+		if (inFence) {
+			continue;
+		}
+		const match = line.match(OPEN_TASK_LINE);
+		if (!match) {
+			continue;
+		}
+		const text = match[1]?.trim() ?? '';
+		if (!text) {
+			continue;
+		}
+		totalOpen += 1;
+		if (items.length < maxItems) {
+			items.push(text);
+		}
+	}
+
+	return { items, totalOpen };
+}
+
+/** Strip frontmatter and the leading H1 (already shown as the card title). */
+export function extractBody(content: string): string {
+	return stripFrontmatter(content)
+		.replace(/^\s*#\s+.*(?:\r?\n|$)/, '')
+		.trimStart();
 }
 
 
@@ -104,6 +160,16 @@ function truncateBlock(block: string, limit: number): string {
 		: cutAtWordBoundary(block, limit);
 }
 
+export function detectNoteContentFlags(content: string): NoteContentFlags {
+	const body = extractBody(content);
+	const blocks = body.split(BLOCK_SEPARATOR);
+	const hasTable = blocks.some((block) => isTableBlock(block.trim()));
+	TASK_LINE.lastIndex = 0;
+	const hasTasks = TASK_LINE.test(body);
+	TASK_LINE.lastIndex = 0;
+	return { hasTable, hasTasks };
+}
+
 /**
  * Build a preview that keeps whole Markdown blocks (tables, task lists,
  * paragraphs) instead of slicing the raw string. Slicing mid-table is what
@@ -114,9 +180,7 @@ export function createExcerpt(
 	content: string,
 	limit: number,
 ): TimelineExcerpt {
-	const body = stripFrontmatter(content)
-		.replace(/^\s*#\s+.*(?:\r?\n|$)/, '')
-		.trimStart();
+	const body = extractBody(content);
 	if (body.length <= limit) {
 		return { content: body, truncated: false };
 	}
