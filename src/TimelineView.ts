@@ -24,6 +24,7 @@ import {
 	getTimelinePreviewKind,
 } from './excalidraw-preview';
 import {
+	countTasks,
 	createExcerpt,
 	timestampFor,
 	type TimelineSort,
@@ -614,7 +615,23 @@ export class TimelineView extends ItemView {
 			attr: { 'aria-label': `复制 ${file.basename} 的正文` },
 		});
 
+		const taskCounts = countTasks(rawContent);
 		const meta = foot.createDiv({ cls: 'vault-timeline__meta' });
+		if (taskCounts.total > 0) {
+			const openTasks = taskCounts.total - taskCounts.done;
+			meta.createDiv({
+				cls: `vault-timeline__tasks${
+					openTasks > 0 ? '' : ' is-complete'
+				}`,
+				text:
+					openTasks > 0 ? `${openTasks} 待办` : `✓ ${taskCounts.total}`,
+				attr: {
+					title: `未完成 ${openTasks} 项，共 ${taskCounts.total} 项`,
+					'aria-label': `${file.basename} 的待办：未完成 ${openTasks} 项，共 ${taskCounts.total} 项`,
+				},
+			});
+		}
+
 		const path = meta.createEl('button', {
 			cls: 'vault-timeline__path',
 			text: getParentFolder(file.path),

@@ -226,16 +226,41 @@
 }
 
 .vault-timeline__card {
-	padding: 28px 2px;
+	position: relative;
+	padding: 26px 14px 24px;
+	margin: 0 -14px;
 	border: 0;
-	border-bottom: 1px solid var(--tl-hair);
-	border-radius: 0;
+	border-radius: 10px;
 	background: transparent;
 	box-shadow: none;
+	transition: background-color 120ms ease;
 }
 
-.vault-timeline__item:first-child .vault-timeline__card {
-	border-top: 1px solid var(--tl-hair);
+/* A 55%-alpha hairline disappeared entirely on a white canvas, so adjacent
+   posts read as one long document. Use the solid border token and keep a
+   hairline top edge on the first card. */
+.vault-timeline__card::after {
+	content: '';
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	height: 1px;
+	background: var(--tl-line);
+}
+
+.vault-timeline__card:hover {
+	background: var(--background-modifier-hover);
+}
+
+.vault-timeline__item:first-child .vault-timeline__card::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	right: 0;
+	left: 0;
+	height: 1px;
+	background: var(--tl-line);
 }
 
 .vault-timeline__head {
@@ -287,10 +312,22 @@
 	line-height: 1.62;
 	overflow-wrap: anywhere;
 	user-select: text;
-	max-height: calc(1.62em * 4);
+	/* A 4-line clamp hid every todo that was not in the first paragraph.
+	   12 lines fits a table header plus a handful of rows; notes that actually
+	   carry structured content (tables, task lists) get more room below. */
+	max-height: calc(1.62em * 12);
 	overflow: hidden;
-	-webkit-mask-image: linear-gradient(to bottom, #000 66%, transparent);
-	mask-image: linear-gradient(to bottom, #000 66%, transparent);
+	-webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent);
+	mask-image: linear-gradient(to bottom, #000 88%, transparent);
+}
+
+/* Structured content is what the card is for — let it breathe instead of
+   fading it out after a couple of rows. */
+.vault-timeline__preview:has(table),
+.vault-timeline__preview:has(.task-list-item) {
+	max-height: calc(1.62em * 20);
+	-webkit-mask-image: linear-gradient(to bottom, #000 93%, transparent);
+	mask-image: linear-gradient(to bottom, #000 93%, transparent);
 }
 
 .vault-timeline__preview > :first-child {
@@ -304,6 +341,79 @@
 .vault-timeline__preview img {
 	max-height: 360px;
 	object-fit: contain;
+}
+
+/* Tables carry the most information per line in a work log — never let a wide
+   one blow out the card, and never clip it to a single header row. */
+.vault-timeline__preview table {
+	font-size: 0.92em;
+	line-height: 1.45;
+}
+
+.vault-timeline__preview .table-wrapper {
+	max-width: 100%;
+	overflow-x: auto;
+}
+
+/* ---------- task lists ---------- */
+.vault-timeline__preview .contains-task-list {
+	padding-left: 0.1em;
+}
+
+.vault-timeline__preview .task-list-item {
+	margin: 0.2em 0;
+	padding-left: 0;
+	text-indent: 0;
+}
+
+.vault-timeline__preview .task-list-item::marker,
+.vault-timeline__preview .task-list-item::before {
+	content: none;
+}
+
+.vault-timeline__preview input[type='checkbox'].task-list-item-checkbox {
+	width: 15px;
+	height: 15px;
+	margin: 0 0.45em 0 0;
+	vertical-align: -0.16em;
+	border: 1.5px solid var(--tl-line);
+	border-radius: 3px;
+	background: transparent;
+	box-shadow: none;
+	accent-color: var(--interactive-accent);
+	opacity: 1;
+	cursor: default;
+}
+
+.vault-timeline__preview
+	input[type='checkbox'].task-list-item-checkbox:checked {
+	border-color: var(--interactive-accent);
+	background: var(--interactive-accent);
+}
+
+/* Checked items step back so the open ones are what you actually see. */
+.vault-timeline__preview .task-list-item.is-checked,
+.vault-timeline__preview .task-list-item[data-task='x'],
+.vault-timeline__preview .task-list-item[data-task='X'] {
+	color: var(--tl-faint);
+	text-decoration: line-through;
+	text-decoration-color: var(--tl-hair);
+}
+
+.vault-timeline__tasks {
+	flex: 0 0 auto;
+	padding: 1px 7px;
+	border: 1px solid var(--tl-line);
+	border-radius: 999px;
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.vault-timeline__tasks.is-complete {
+	color: var(--tl-faint);
+	border-color: var(--tl-hair);
 }
 
 .vault-timeline__preview.is-excalidraw {
@@ -358,6 +468,8 @@
 
 .vault-timeline__path {
 	display: block;
+	flex: 0 1 auto;
+	min-width: 0;
 	max-width: 100%;
 	overflow: hidden;
 	padding: 0;
@@ -555,7 +667,8 @@
 	}
 
 	.vault-timeline__card {
-		padding: 20px 0;
+		padding: 20px 8px;
+		margin: 0 -8px;
 	}
 }
 
@@ -634,6 +747,16 @@
 .vault-timeline .vault-timeline__preview ul,
 .vault-timeline .vault-timeline__preview ol {
 	padding-left: 1.1em;
+}
+/* keep the wider specificity of the rule above from indenting task lists
+   away from the checkbox baseline */
+.vault-timeline .vault-timeline__preview .contains-task-list {
+	padding-left: 0.1em;
+}
+.vault-timeline .vault-timeline__preview .task-list-item {
+	margin: 0.2em 0 !important;
+	padding-left: 0 !important;
+	text-indent: 0 !important;
 }
 .vault-timeline .vault-timeline__preview a {
 	color: var(--text-accent);
