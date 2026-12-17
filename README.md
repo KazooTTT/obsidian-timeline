@@ -4,7 +4,6 @@
 
 - **插件 ID**：`kazoottt-obsidian-timeline`（原名 `obsidian-timeline`，因与社区插件撞 ID 于 v0.3.1 改名）
 - **仓库**：https://github.com/KazooTTT/obsidian-timeline
-- **本地源码**：`/Users/kazoottt/personal/quartz/tools/obsidian-timeline/`
 
 ![Vault Timeline 主视图](docs/screenshots/timeline-main-view.png)
 
@@ -13,13 +12,16 @@
 ## 功能
 
 - 默认按文件创建时间倒序展示，也可切换为按更新时间排序
+- 左侧时间轴栏：日期时间固定在左轨，配竖线与节点串成一条线，相邻条目边界清楚；窄窗格自动折成标题上方的行内日期
 - 按开始/结束日期筛选；时间范围跟随当前创建/更新时间口径
 - 搜索文件名、路径和完整正文，正文索引按需读取并缓存
 - 在时间线顶部使用 Obsidian 原生 Live Preview 编辑器新建笔记，统一保存到 `Timeline/` 文件夹
 - 也可点击 `＋ 新建` 创建空笔记，并在旁边打开 Obsidian 原生编辑器
 - 新笔记使用可读时间命名，例如 `2026-07-31 14-32-08.md`
 - 尽量继承 Obsidian 的 Markdown 编辑体验，包括 Live Preview、列表续写、`[[链接]]` 与 `#标签` 补全及常用编辑命令
-- 短笔记展示全部正文；长笔记展示前 400 字并显示省略号
+- 预览默认收敛到 7 行，保留浏览节奏；被截断或视觉溢出的条目出现「展开全文」，点开在卡片内渲染完整正文，再点「收起」恢复紧凑
+- 表格笔记单独处理：预览放宽到 12 行，表格可横向滚动，表头 `position: sticky` 跟随滚动
+- 未完成待办置顶：笔记中只要有 `- [ ]`，就在标题下方单独列出最多 4 条具体任务，与原任务在笔记里的位置无关；代码块里的 `- [ ]` 不计入
 - Excalidraw 笔记优先展示按需生成并缓存的 SVG 画布预览，不再展开绘图数据源码
 - 直接选择时间线中的文字，或点击“复制”复制完整原始内容
 - 点击标题、文件路径或“打开原文”跳转到原笔记
@@ -64,10 +66,19 @@ npm run build:vault
 ## 开发
 
 ```bash
-npm run dev
-npm run build
+npm install
+npm run dev      # 监听重建
+npm run build    # 类型检查 + 生产构建
+npm test         # node --test，跑 tests/*.test.ts
 ```
+
+`main.js` 与 `styles.css` 都被仓库跟踪，改完源码记得重新 `npm run build`；注意 esbuild **不会**复制 CSS，样式改动要自己确认仓库根目录的 `styles.css` 是新的。
 
 ### Note folder
 
 Set `noteFolder` in the plugin `data.json` to a vault-relative folder for new timeline notes (for example, `02-日记/时间线`). Reload the plugin after changing it. The default remains `Timeline`; existing notes are not moved automatically.
+
+## 许可证
+
+[MIT](LICENSE) © 2026 KazooTTT
+
