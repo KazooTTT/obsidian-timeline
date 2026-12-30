@@ -1,13 +1,12 @@
 # KazooTTT Vault Timeline
 
-将当前 Obsidian Vault 中的所有 Markdown 文件汇总到一个类似 flomo、Thino 或微博的时间线视图。
+将当前 Obsidian Vault 中的所有 Markdown 文件汇总到一个类似 flomo、Thino 或微博的时间线视图，方便按时间浏览、搜索和快速新建笔记。
 
 - **插件 ID**：`kazoottt-obsidian-timeline`（原名 `obsidian-timeline`，因与社区插件撞 ID 于 v0.3.1 改名）
 - **仓库**：https://github.com/KazooTTT/obsidian-timeline
+- **最低版本**：Obsidian ≥ 1.5.0
 
 ![Vault Timeline 主视图](docs/screenshots/timeline-main-view.png)
-
-<!-- TODO(截图): Excalidraw 卡片预览 -->
 
 ## 功能
 
@@ -15,7 +14,7 @@
 - 左侧时间轴栏：日期时间固定在左轨，配竖线与节点串成一条线，相邻条目边界清楚；窄窗格自动折成标题上方的行内日期
 - 按开始/结束日期筛选；时间范围跟随当前创建/更新时间口径
 - 搜索文件名、路径和完整正文，正文索引按需读取并缓存
-- 在时间线顶部使用 Obsidian 原生 Live Preview 编辑器新建笔记，统一保存到 `Timeline/` 文件夹
+- 在时间线顶部使用 Obsidian 原生 Live Preview 编辑器新建笔记，默认保存到 `Timeline/` 文件夹
 - 也可点击 `＋ 新建` 创建空笔记，并在旁边打开 Obsidian 原生编辑器
 - 新笔记使用可读时间命名，例如 `2026-07-31 14-32-08.md`
 - 尽量继承 Obsidian 的 Markdown 编辑体验，包括 Live Preview、列表续写、`[[链接]]` 与 `#标签` 补全及常用编辑命令
@@ -39,10 +38,27 @@
 
 > ⚠️ 不要在社区插件市场安装名为 **Timeline** 的插件（George Butco 版），它曾与本插件撞 ID 并覆盖安装文件。
 
-### 从源码安装到当前 Vault
+### 手动安装
+
+1. 打开 [Releases](https://github.com/KazooTTT/obsidian-timeline/releases)，下载最新版本的 `main.js`、`manifest.json`、`styles.css`
+2. 将这三个文件放入：
+
+```text
+<Vault>/.obsidian/plugins/kazoottt-obsidian-timeline/
+```
+
+3. 在 Obsidian 的「设置 → 第三方插件」中启用 **KazooTTT Vault Timeline**
+
+### 从源码构建
 
 ```bash
 npm install
+npm run build
+```
+
+构建产物 `main.js`、`manifest.json`、`styles.css` 位于仓库根目录。若要把插件同步到本地 Vault，可运行：
+
+```bash
 npm run build:vault
 ```
 
@@ -55,7 +71,7 @@ npm run build:vault
 
 顶部可搜索关键词、限定开始和结束日期；“排序”下拉框可在创建时间和更新时间之间切换，选择会自动保存。
 
-顶部始终显示内联 Live Preview 编辑器。它使用 Obsidian 自带的 Markdown 编辑内核，并提供 `Timeline/` 中的文件上下文，因此主题、Markdown 渲染、链接/标签补全、列表与常用编辑命令会尽量接近普通笔记。`⌘/Ctrl + Enter` 保存，`Esc`/“取消”清空输入框，保留搜索和排序区域不受影响。
+顶部始终显示内联 Live Preview 编辑器。它使用 Obsidian 自带的 Markdown 编辑内核，并提供当前笔记保存目录中的文件上下文，因此主题、Markdown 渲染、链接/标签补全、列表与常用编辑命令会尽量接近普通笔记。`⌘/Ctrl + Enter` 保存，`Esc`/“取消”清空输入框，保留搜索和排序区域不受影响。
 
 顶部也提供 `＋ 新建`：会创建一个空条目并在旁边打开原生编辑器，时间线留在原位，因此图片粘贴、附件保存和其他编辑器能力与普通笔记一致。
 
@@ -63,7 +79,19 @@ npm run build:vault
 
 > Obsidian 提供的创建时间来自文件系统 `ctime`。复制、迁移或同步文件后，创建时间可能由操作系统重新写入；更新时间来自 `mtime`。
 
-## 开发
+### 自定义笔记保存目录
+
+默认情况下，时间线新建的笔记会保存到 Vault 根目录下的 `Timeline/` 文件夹。
+
+如需改到其他目录，可在插件数据文件 `data.json` 中设置 `noteFolder`，路径相对于 Vault 根目录，例如 `Notes/Timeline`。修改后重新加载插件即可生效。已有笔记不会自动迁移。
+
+数据文件路径：
+
+```text
+<Vault>/.obsidian/plugins/kazoottt-obsidian-timeline/data.json
+```
+
+## 开发与发布
 
 ```bash
 npm install
@@ -82,11 +110,6 @@ npm run release:patch   # 或 release:minor / release:major
 
 用 bumpp 同步升级 `package.json`、`package-lock.json`、`manifest.json` 与 `versions.json`（通过 `version` 脚本自动同步），创建不带 `v` 前缀的 SemVer tag（如 `0.3.8`）并推送后，`.github/workflows/release.yml` 会自动执行测试、生产构建、元数据与产物校验，并发布正式 GitHub Release（附带 `main.js`、`manifest.json`、`styles.css`），供 Obsidian / BRAT 安装。
 
-### Note folder
-
-Set `noteFolder` in the plugin `data.json` to a vault-relative folder for new timeline notes (for example, `02-日记/时间线`). Reload the plugin after changing it. The default remains `Timeline`; existing notes are not moved automatically.
-
 ## 许可证
 
 [MIT](LICENSE) © 2026 KazooTTT
-
