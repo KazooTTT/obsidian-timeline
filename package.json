@@ -8,13 +8,19 @@
 		"dev": "node esbuild.config.mjs",
 		"test": "node --experimental-strip-types --test tests/*.test.ts",
 		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
-		"build:vault": "tsc -noEmit -skipLibCheck && VAULT_PLUGIN_DIR=../../content/.obsidian/plugins/kazoottt-obsidian-timeline node esbuild.config.mjs production"
+		"build:vault": "tsc -noEmit -skipLibCheck && VAULT_PLUGIN_DIR=../../content/.obsidian/plugins/kazoottt-obsidian-timeline node esbuild.config.mjs production",
+		"version": "node scripts/sync-versions.mjs",
+		"release": "bumpp package.json package-lock.json manifest.json --all --git-check --commit \"chore(release): %s\" --tag \"%s\" --push",
+		"release:patch": "bumpp package.json package-lock.json manifest.json --release patch --all --git-check --commit \"chore(release): %s\" --tag \"%s\" --push",
+		"release:minor": "bumpp package.json package-lock.json manifest.json --release minor --all --git-check --commit \"chore(release): %s\" --tag \"%s\" --push",
+		"release:major": "bumpp package.json package-lock.json manifest.json --release major --all --git-check --commit \"chore(release): %s\" --tag \"%s\" --push"
 	},
 	"license": "MIT",
 	"devDependencies": {
 		"@codemirror/state": "6.5.0",
 		"@codemirror/view": "6.38.6",
 		"@types/node": "^22.15.17",
+		"bumpp": "^11.1.0",
 		"esbuild": "0.25.5",
 		"obsidian": "latest",
 		"typescript": "^5.8.3"

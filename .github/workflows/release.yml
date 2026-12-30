@@ -1,0 +1,85 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish Obsidian plugin release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build plugin
+        run: npm run build
+
+      - name: Validate release metadata and artifacts
+        run: |
+          node - <<'EOF'
+          const fs = require("node:fs");
+
+          const tag = process.env.GITHUB_REF_NAME;
+          if (!/^\d+\.\d+\.\d+$/.test(tag || "")) {
+            console.error(`Tag "${tag}" must be SemVer x.y.z without a "v" prefix`);
+            process.exit(1);
+          }
+
+          const manifest = JSON.parse(fs.readFileSync("manifest.json", "utf8"));
+          const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+          const versions = JSON.parse(fs.readFileSync("versions.json", "utf8"));
+
+          if (manifest.version !== tag) {
+            console.error(`manifest.json version (${manifest.version}) does not match tag (${tag})`);
+            process.exit(1);
+          }
+
+          if (pkg.version !== tag) {
+            console.error(`package.json version (${pkg.version}) does not match tag (${tag})`);
+            process.exit(1);
+          }
+
+          if (versions[tag] !== manifest.minAppVersion) {
+            console.error(`versions.json[${tag}] (${versions[tag]}) does not match manifest.minAppVersion (${manifest.minAppVersion})`);
+            process.exit(1);
+          }
+
+          for (const file of ["main.js", "manifest.json", "styles.css"]) {
+            const stat = fs.statSync(file);
+            if (!stat.isFile() || stat.size === 0) {
+              console.error(`Required release asset "${file}" is missing or empty`);
+              process.exit(1);
+            }
+          }
+          EOF
+
+      - name: Publish release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ github.ref_name }}
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            main.js
+            manifest.json
+            styles.css

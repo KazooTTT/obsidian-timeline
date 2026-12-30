@@ -74,6 +74,14 @@ npm test         # node --test，跑 tests/*.test.ts
 
 `main.js` 与 `styles.css` 都被仓库跟踪，改完源码记得重新 `npm run build`；注意 esbuild **不会**复制 CSS，样式改动要自己确认仓库根目录的 `styles.css` 是新的。
 
+### 发布
+
+```bash
+npm run release:patch   # 或 release:minor / release:major
+```
+
+用 bumpp 同步升级 `package.json`、`package-lock.json`、`manifest.json` 与 `versions.json`（通过 `version` 脚本自动同步），创建不带 `v` 前缀的 SemVer tag（如 `0.3.8`）并推送后，`.github/workflows/release.yml` 会自动执行测试、生产构建、元数据与产物校验，并发布正式 GitHub Release（附带 `main.js`、`manifest.json`、`styles.css`），供 Obsidian / BRAT 安装。
+
 ### Note folder
 
 Set `noteFolder` in the plugin `data.json` to a vault-relative folder for new timeline notes (for example, `02-日记/时间线`). Reload the plugin after changing it. The default remains `Timeline`; existing notes are not moved automatically.
