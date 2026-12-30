@@ -20,28 +20,32 @@ A `manifest.json` in the repo root is not enough.
 
 ### Every release must include these assets
 
-Upload all of these (zip is optional, for manual install only):
+`.github/workflows/release.yml` publishes these standalone assets (zip is optional, for manual install only):
 
 - `manifest.json`
 - `main.js`
 - `styles.css`
 - `obsidian-timeline-<version>.zip` (optional)
 
-Example:
+Release with bumpp; do not hand-upload assets unless repairing a failed workflow:
 
 ```bash
-gh release upload v0.2.0 --repo KazooTTT/obsidian-timeline manifest.json main.js styles.css
+npm run release:patch   # or release:minor / release:major
 ```
+
+That bumps `package.json`, `package-lock.json`, and `manifest.json`, runs the `version` script to keep `versions.json` in sync, then commits, tags, and pushes. Pushing a SemVer tag without a `v` prefix (for example `0.3.8`) triggers the GitHub Actions Release workflow.
 
 ### Version / tag
 
 Keep these the same:
 
 - `manifest.json` → `version`
-- GitHub release tag (e.g. `0.2.0` or `v0.2.0`)
+- `package.json` → `version`
+- `versions.json` key for that version → `manifest.json` `minAppVersion`
+- GitHub release tag without a `v` prefix (e.g. `0.3.8`)
 - Release name
 
-BRAT can coerce a `v` prefix via semver, but matching versions is required for official Obsidian releases.
+Official Obsidian releases require matching versions. This repo tags without a `v` prefix.
 
 ### BRAT install path
 
